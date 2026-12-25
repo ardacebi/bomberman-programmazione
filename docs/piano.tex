@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\title{Bomberman C++}
+\author{Luigi Micaletto \and Arda Cebi}
+\date{25 dicembre 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+\textbf{Corso:} 00819 Programmazione, Universit\`a di Bologna, A.A. 2025/2026\\
+\textbf{Repository:} \url{https://github.com/ardacebi/bomberman-programmazione}
+
+\section{Obiettivo e stato attuale}
+
+Il progetto consiste in una versione ASCII semplificata di Bomberman scritta in C++ con la libreria \texttt{ncurses}. Come indicato nelle regole del corso, utilizziamo soltanto \texttt{ncurses.h}, \texttt{ctime} e le librerie viste a lezione, senza contenitori STL come \texttt{vector} o \texttt{list}.
+
+Allo stato attuale il prototipo compila senza avvisi con \texttt{Makefile} in C++17 con \texttt{-Wall -Wextra} e \texttt{-lncurses}, sia su Linux sia su macOS, e include gi\`a questi moduli:
+\begin{itemize}
+\item \texttt{Player}: movimento con le frecce e controllo delle collisioni.
+\item \texttt{Level}: griglia simmetrica di \mbox{\texttt{21 x 41}} celle con muri \texttt{\#} e \texttt{+}, zona iniziale libera, item \texttt{P} da 5 o 10 secondi e colori base di \texttt{ncurses}.
+\item \texttt{LevelList}: lista bidirezionale manuale da 5 stanze, passaggio libero con \texttt{p} e \texttt{n}, stato preservato, rimozione del livello completato e liberazione della memoria a fine partita.
+\item \texttt{Menu}: men\`u iniziale con scelta \texttt{1}, \texttt{2} o \texttt{3}, inserimento nome a fine partita, salvataggio su \texttt{classifica.txt} con \texttt{fstream}, ordinamento decrescente con bubble sort e stampa dei primi N giocatori.
+\end{itemize}
+
+L'input attuale con \texttt{getch} \`e ancora bloccante. Quando verranno aggiunte bombe temporizzate e nemici passeremo a una lettura temporizzata o non bloccante tramite \texttt{timeout} o \texttt{nodelay}.
+
+\section{Requisiti principali del gioco}
+
+Sulla base delle slide ufficiali del progetto, la versione finale dovr\`a soddisfare i punti seguenti:
+\begin{itemize}
+\item Griglia di almeno \mbox{\texttt{40 x 20}} completamente esplorabile rompendo i muri distruttibili, garantendo in ogni livello di poter piazzare una bomba all'inizio senza subire danno.
+\item Almeno 5 livelli strutturati come stanze con bordi e gestiti tramite una lista bidirezionale implementata manualmente. Il giocatore deve poter passare da un livello all'altro in qualsiasi momento, ritrovare i livelli non completati nello stato in cui li ha lasciati e vedere eliminati i livelli una volta sconfitti tutti i nemici.
+\item Difficolt\`a crescente tra i livelli, ad esempio aumentando numero o velocit\`a dei nemici.
+\item Bombe piazzabili da tastiera che esplodono dopo alcuni secondi, abbattono i muri distruttibili e infliggono danno a nemici e giocatore.
+\item Almeno due tipi di nemici con comportamenti diversi.
+\item Item rilasciati da muri distrutti o nemici sconfitti e raccolti passandoci sopra, capaci di aumentare il raggio delle bombe per 5 o 10 secondi.
+\item Vite multiple, tempo limite per livello con possibile bonus al completamento, punteggio legato a muri e nemici e bonus finale basato sul tempo rimasto.
+\item Men\`u iniziale con Nuova partita, Classifica ordinata in modo decrescente letta da file con scelta dei primi N giocatori e Uscita. Alla fine della partita, sia in caso di vittoria sia di sconfitta, va chiesto il nome del giocatore per aggiornare la classifica.
+\end{itemize}
+
+\section{Struttura delle classi e divisione del lavoro}
+
+Ogni classe \`e separata nei rispettivi file \texttt{.hpp} e \texttt{.cpp}, tenendo il \texttt{main} leggero e leggibile. La ripartizione concordata del lavoro \`e la seguente:
+\begin{itemize}
+\item \textbf{Luigi:} classi \texttt{Player}, \texttt{Bomb} ed \texttt{Enemy} con almeno due varianti, oltre alla logica di vite, tempo e punteggio.
+\item \textbf{Arda:} classi \texttt{Level} con gestione degli item \texttt{P}, \texttt{LevelList} con lista bidirezionale a puntatori e \texttt{Menu} con classifica su file tramite \texttt{fstream}. Questa parte indipendente \`e gi\`a implementata e integrata nel codice attuale.
+\item \textbf{Parte condivisa:} collegamento finale nel game loop non bloccante, test complessivi e preparazione di \texttt{README} e relazione finale.
+\end{itemize}
+
+Come richiesto dal corso, ciascun componente svolger\`a un'analisi di ottimizzazione con LLM sulla propria parte di codice, salvando codice iniziale, prompt, valutazione e versione finale per documentarli nella relazione.
+
+\section{Prossimi passi e punti da definire}
+
+Completata la struttura delle stanze, della lista livelli, degli item e del men\`u con classifica, restano queste tappe principali:
+\begin{enumerate}
+\item Passare al game loop non bloccante e implementare \texttt{Bomb} con esplosioni, rottura dei muri distruttibili e generazione degli item \texttt{P} tramite \texttt{Level}.
+\item Implementare i due tipi di \texttt{Enemy}, la gestione delle vite, il timer di livello e il calcolo del punteggio con bonus finale.
+\item Collegare la sconfitta di tutti i nemici alla rimozione del livello in \texttt{LevelList} e applicare il bonus temporaneo degli item al raggio delle bombe.
+\item Completare i test di gioco, raccogliere le ottimizzazioni con LLM di entrambi i membri e scrivere \texttt{README} e relazione finale di 3 o 4 pagine in LaTeX.
+\end{enumerate}
+
+Restano infine alcuni aspetti pratici da concordare insieme:
+\begin{itemize}
+\item Confermare via email con i docenti la formazione del gruppo da 2 persone, poich\'e le slide indicano 3 componenti come dimensione standard.
+\item Stabilire i valori di bilanciamento per punti, tempo per livello, durata delle bombe e aumento della difficolt\`a tra le stanze.
+\item Decidere se rendere privato il repository GitHub.
+\end{itemize}
+
+\end{document}

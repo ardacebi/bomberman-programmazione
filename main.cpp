@@ -1,118 +1,117 @@
-
 #include <ncurses.h>
 #include <cstdlib>
 #include <ctime>
 #include "Player.hpp"
+#include "LevelList.hpp"
+#include "Menu.hpp"
 
-const int RIGHE = 20;
-const int COLONNE = 40;
-
-int main() {
-
+void giocaPartita(Menu& menu) {
     Player giocatore;
+    LevelList livelli(5);
+    time_t fineBonus = 0;
+    bool inGioco = true;
 
-    char mappa[RIGHE][COLONNE];
+    while (inGioco && !livelli.isVuota()) {
+        Level* stanza = livelli.getCorrente();
 
-    srand(time(nullptr));
+        clear();
+        stanza->disegna();
 
-    // Inizializzazione della mappa
-    for (int y = 0; y < RIGHE; y++) {
-        for (int x = 0; x < COLONNE; x++) {
+        attron(COLOR_PAIR(4));
+        mvaddch(giocatore.getY(), giocatore.getX(), '@');
+        attroff(COLOR_PAIR(4));
 
-            if (y == 0 || y == RIGHE - 1 ||
-                x == 0 || x == COLONNE - 1) {
+        mvprintw(RIGHE, 0, "Livello %d | Stanze %d | Vite %d | Punti %d",
+                 stanza->getNumero(), livelli.getConteggio(),
+                 giocatore.getVite(), giocatore.getPunteggio());
+        if (time(0) < fineBonus) {
+            mvprintw(RIGHE, 45, "[Raggio+]");
+        }
+        mvprintw(RIGHE + 1, 0, "Frecce: muovi  p/n: cambia stanza  q: esci");
+        refresh();
 
-                mappa[y][x] = '#';
+        int tasto = getch();
+        int dx = 0;
+        int dy = 0;
 
-            } else if (y % 2 == 0 && x % 2 == 0) {
+        switch (tasto) {
+            case KEY_UP:
+                dy = -1;
+                break;
+            case KEY_DOWN:
+                dy = 1;
+                break;
+            case KEY_LEFT:
+                dx = -1;
+                break;
+            case KEY_RIGHT:
+                dx = 1;
+                break;
+            case 'p':
+                if (livelli.vaiPrecedente()) {
+                    giocatore.muovi(1 - giocatore.getX(), 1 - giocatore.getY());
+                }
+                break;
+            case 'n':
+                if (livelli.vaiSuccessivo()) {
+                    giocatore.muovi(1 - giocatore.getX(), 1 - giocatore.getY());
+                }
+                break;
+            case 'q':
+                inGioco = false;
+                break;
+        }
 
-                mappa[y][x] = '#';
+        if (inGioco && (dx != 0 || dy != 0)) {
+            int nx = giocatore.getX() + dx;
+            int ny = giocatore.getY() + dy;
 
-            } else if (y <= 3 && x <= 3) {
-
-                mappa[y][x] = ' ';
-
-            } else if (rand() % 100 < 25) {
-
-                mappa[y][x] = '+';
-
-            } else {
-
-                mappa[y][x] = ' ';
+            if (stanza->isLibera(nx, ny)) {
+                giocatore.muovi(dx, dy);
+                int sec = stanza->raccogliItem(giocatore.getX(), giocatore.getY());
+                if (sec > 0) {
+                    fineBonus = time(0) + sec;
+                }
             }
         }
     }
 
-    // Inizializzazione ncurses
+    bool vittoria = livelli.isVuota();
+    livelli.svuota();
+    menu.finePartita(vittoria, giocatore.getPunteggio());
+}
+
+int main() {
+    srand(time(0));
+
     initscr();
     curs_set(0);
     cbreak();
     noecho();
     keypad(stdscr, true);
 
-    bool inGioco = true;
+    if (has_colors()) {
+        start_color();
+        init_pair(1, COLOR_WHITE, COLOR_BLACK);
+        init_pair(2, COLOR_YELLOW, COLOR_BLACK);
+        init_pair(3, COLOR_GREEN, COLOR_BLACK);
+        init_pair(4, COLOR_CYAN, COLOR_BLACK);
+    }
 
-    // Game loop
-    while (inGioco) {
+    Menu menu;
+    bool attivo = true;
 
-        // Disegna la mappa
-        for (int y = 0; y < RIGHE; y++) {
-            for (int x = 0; x < COLONNE; x++) {
-
-                mvaddch(y, x, mappa[y][x]);
-
-            }
-        }
-
-        // Disegna il giocatore
-        mvaddch(giocatore.getY(), giocatore.getX(), '@');
-
-        refresh();
-
-        // Leggi il tasto
-        int tasto = getch();
-
-        int dx = 0;
-        int dy = 0;
-
-        switch (tasto) {
-
-            case KEY_UP:
-                dy = -1;
-                break;
-
-            case KEY_DOWN:
-                dy = 1;
-                break;
-
-            case KEY_LEFT:
-                dx = -1;
-                break;
-
-            case KEY_RIGHT:
-                dx = 1;
-                break;
-
-            case 'q':
-                inGioco = false;
-                break;
-        }
-
-        // Calcola la posizione futura
-        int nuovaX = giocatore.getX() + dx;
-        int nuovaY = giocatore.getY() + dy;
-
-        // Controlla i limiti e le collisioni
-        if (inGioco &&
-            nuovaX >= 0 && nuovaX < COLONNE &&
-            nuovaY >= 0 && nuovaY < RIGHE &&
-            mappa[nuovaY][nuovaX] == ' ') {
-
-            giocatore.muovi(dx, dy);
+    while (attivo) {
+        int scelta = menu.mostraPrincipale();
+        if (scelta == 1) {
+            giocaPartita(menu);
+        } else if (scelta == 2) {
+            menu.mostraClassifica();
+        } else {
+            attivo = false;
         }
     }
 
     endwin();
-
     return 0;
 }
