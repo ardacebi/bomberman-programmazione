@@ -6,13 +6,17 @@
 Level::Level(int num) {
     numero = num;
 
+    int probabilita = 11 + (numero - 1) * 2;
+
     for (int y = 0; y < RIGHE; y++) {
         for (int x = 0; x < COLONNE; x++) {
-            if (y == 0 || y == RIGHE - 1 || x == 0 || x == COLONNE - 1 || (y % 2 == 0 && x % 2 == 0)) {
+            if (y == 0 || y == RIGHE - 1 ||
+                x == 0 || x == COLONNE - 1 ||
+                (y % 2 == 0 && x % 2 == 0)) {
                 mappa[y][x] = '#';
             } else if (y <= 3 && x <= 3) {
                 mappa[y][x] = ' ';
-            } else if (rand() % 100 < 25) {
+            } else if (rand() % 100 < probabilita) {
                 mappa[y][x] = '+';
             } else {
                 mappa[y][x] = ' ';
