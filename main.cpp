@@ -3,6 +3,7 @@
 #include <ctime>
 #include "Player.hpp"
 #include "Bomb.hpp"
+#include "Level.hpp"
 #include "Enemy.hpp"
 #include "LevelList.hpp"
 #include "Menu.hpp"
@@ -254,16 +255,11 @@ void giocaPartita(Menu& menu) {
             !nemici[indiceStanza][1].isAttivo() &&
             giocatore.getVite() > 0) {
 
-             // Bonus per il tempo residuo
-            int bonusTempo = static_cast<int>(
-                tempoRimanente[indiceStanza]
-            );
-
-            giocatore.aggiungiPunti(bonusTempo);   
+            // Accumula il tempo residuo
+            bonusTempo += tempoRimanente[indiceStanza];
 
             // Elimina la stanza corrente
             livelli.rimuoviCorrente();
-            bonusTempo += tempoRimanente[indiceStanza];
 
             // Se ci sono altre stanze, posiziona il giocatore all'ingresso
             if (!livelli.isVuota()) {

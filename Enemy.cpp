@@ -96,12 +96,12 @@ void Enemy::muovi(Level* stanza, int playerX, int playerY) {
     int codaY[RIGHE * COLONNE];
 
     // Inizializza i percorsi
-    for (int y = 0; y < RIGHE; y++) {
+    for (int riga = 0; riga < RIGHE; riga++) {
 
-        for (int x = 0; x < COLONNE; x++) {
+        for (int colonna = 0; colonna < COLONNE; colonna++) {
 
-            primoX[y][x] = -1;
-            primoY[y][x] = -1;
+            primoX[riga][colonna] = -1;
+            primoY[riga][colonna] = -1;
         }
     }
 
