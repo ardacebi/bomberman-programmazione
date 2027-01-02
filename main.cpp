@@ -100,10 +100,7 @@ void esplodi(Bomb& bomba, Level* stanza, Player& giocatore,
 
         giocatore.perdiVita();
 
-        giocatore.muovi(
-            1 - giocatore.getX(),
-            1 - giocatore.getY()
-        );
+        giocatore.resetPosizione();
     }
 }
 
@@ -236,10 +233,7 @@ void giocaPartita(Menu& menu) {
 
                         giocatore.perdiVita();
 
-                        giocatore.muovi(
-                            1 - giocatore.getX(),
-                            1 - giocatore.getY()
-                        );
+                        giocatore.resetPosizione();
 
                         break;
                     }
@@ -264,10 +258,7 @@ void giocaPartita(Menu& menu) {
             // Se ci sono altre stanze, posiziona il giocatore all'ingresso
             if (!livelli.isVuota()) {
 
-                giocatore.muovi(
-                    1 - giocatore.getX(),
-                    1 - giocatore.getY()
-                );
+                giocatore.resetPosizione();
             }
 
             ridisegna = true;
@@ -383,10 +374,7 @@ void giocaPartita(Menu& menu) {
 
             bomba.disattiva();
 
-            giocatore.muovi(
-                1 - giocatore.getX(),
-                1 - giocatore.getY()
-            );
+            giocatore.resetPosizione();
 
             ridisegna = true;
 
@@ -443,11 +431,7 @@ void giocaPartita(Menu& menu) {
 
                 if (livelli.vaiPrecedente()) {
 
-                    giocatore.muovi(
-                        1 - giocatore.getX(),
-                        1 - giocatore.getY()
-                    );
-
+                    giocatore.resetPosizione();
                     ridisegna = true;
                 }
 
@@ -457,10 +441,7 @@ void giocaPartita(Menu& menu) {
 
                 if (livelli.vaiSuccessivo()) {
 
-                    giocatore.muovi(
-                        1 - giocatore.getX(),
-                        1 - giocatore.getY()
-                    );
+                    giocatore.resetPosizione(                    );
 
                     ridisegna = true;
                 }
@@ -501,10 +482,7 @@ void giocaPartita(Menu& menu) {
 
                 giocatore.perdiVita();
 
-                giocatore.muovi(
-                    1 - giocatore.getX(),
-                    1 - giocatore.getY()
-                );
+                giocatore.resetPosizione();
 
                 ridisegna = true;
             }

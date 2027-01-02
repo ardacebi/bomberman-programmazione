@@ -19,7 +19,8 @@ public:
     int getVite() const;
     int getPunteggio() const;
     void muovi(int dx, int dy);
-
+    void resetPosizione();
+    
     void perdiVita();
     void aggiungiPunti(int punti);
 

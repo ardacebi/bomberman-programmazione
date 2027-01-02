@@ -3,8 +3,7 @@
 // Costruttore
 Player::Player() {
 
-    x = 1;
-    y = 1;
+    resetPosizione();
     vite = 3;
     punteggio = 0;
 
@@ -39,4 +38,10 @@ void Player::perdiVita() {
 
 void Player::aggiungiPunti(int punti) {
     punteggio = punteggio + punti;
+}
+
+void Player::resetPosizione() {
+    x = 1;
+    y = 1;
+
 }
