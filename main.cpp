@@ -1,7 +1,6 @@
 #include <ncurses.h>
 #include <cstdlib>
 #include <ctime>
-
 #include "Player.hpp"
 #include "Bomb.hpp"
 #include "Enemy.hpp"
@@ -147,6 +146,16 @@ void giocaPartita(Menu& menu) {
 
     Player giocatore;
     Bomb bombe[5];
+
+    const int TEMPO_INIZIALE = 120;
+    int bonusTempo = 0;
+
+    int tempoRimanente[5];
+
+    for (int i = 0; i < 5; i++) {
+        tempoRimanente[i] = TEMPO_INIZIALE;
+    }
+
     LevelList livelli(5);
 
     Enemy nemici[5][2];
@@ -162,6 +171,7 @@ void giocaPartita(Menu& menu) {
     bool bonusMostrato = false;
 
     timeout(100);
+    time_t ultimoTempo = time(NULL);
 
     while (inGioco && !livelli.isVuota() &&
            giocatore.getVite() > 0) {
@@ -244,8 +254,16 @@ void giocaPartita(Menu& menu) {
             !nemici[indiceStanza][1].isAttivo() &&
             giocatore.getVite() > 0) {
 
+             // Bonus per il tempo residuo
+            int bonusTempo = static_cast<int>(
+                tempoRimanente[indiceStanza]
+            );
+
+            giocatore.aggiungiPunti(bonusTempo);   
+
             // Elimina la stanza corrente
             livelli.rimuoviCorrente();
+            bonusTempo += tempoRimanente[indiceStanza];
 
             // Se ci sono altre stanze, posiziona il giocatore all'ingresso
             if (!livelli.isVuota()) {
@@ -322,11 +340,12 @@ void giocaPartita(Menu& menu) {
             move(RIGHE, 0);
             clrtoeol();
 
-            printw("Livello %d | Rimanenti %d | Vite %d | Punti %d",
-                stanza->getNumero(),
-                livelli.getConteggio(),
-                giocatore.getVite(),
-                giocatore.getPunteggio());
+            printw("Livello %d | Rimanenti %d | Vite %d | Punti %d | Tempo %d",
+                    stanza->getNumero(),
+                    livelli.getConteggio(),
+                    giocatore.getVite(),
+                    giocatore.getPunteggio(),
+                    tempoRimanente[indiceStanza]);
 
             if (bonusAttivo) {
                 printw(" [Raggio+]");
@@ -347,6 +366,38 @@ void giocaPartita(Menu& menu) {
         // Legge il tasto
         int tasto = getch();
 
+        // Aggiornamento del timer
+        time_t adesso = time(NULL);
+
+        if (adesso > ultimoTempo) {
+
+            tempoRimanente[indiceStanza] -= adesso - ultimoTempo;
+
+            ultimoTempo = adesso;
+
+            ridisegna = true;
+        }
+
+        // Tempo scaduto
+        if (tempoRimanente[indiceStanza] <= 0) {
+
+            giocatore.perdiVita();
+
+            tempoRimanente[indiceStanza] = TEMPO_INIZIALE;
+
+            bomba.disattiva();
+
+            giocatore.muovi(
+                1 - giocatore.getX(),
+                1 - giocatore.getY()
+            );
+
+            ridisegna = true;
+
+            continue;
+        }
+
+        
         int dx = 0;
         int dy = 0;
 
@@ -484,6 +535,7 @@ void giocaPartita(Menu& menu) {
     timeout(-1);
 
     bool vittoria = livelli.isVuota();
+    giocatore.aggiungiPunti(bonusTempo);
 
     livelli.svuota();
 
