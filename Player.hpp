@@ -20,6 +20,9 @@ public:
     int getPunteggio() const;
     void muovi(int dx, int dy);
 
+    void perdiVita();
+    void aggiungiPunti(int punti);
+
 };
 
 #endif

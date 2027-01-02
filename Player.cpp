@@ -32,3 +32,11 @@ void Player::muovi(int dx, int dy) {
     y = y + dy;
 
 }
+
+void Player::perdiVita() {
+    vite--;
+}
+
+void Player::aggiungiPunti(int punti) {
+    punteggio = punteggio + punti;
+}
